@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PARTNERS — Ad Preview</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #020617;
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    position: relative;
+    cursor: none;
+  }
+
+  /* ── Background orbs ── */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+  .orb-cyan   { width: 700px; height: 700px; background: rgba(34,211,238,0.12); top: -150px; right: -100px; }
+  .orb-violet { width: 700px; height: 700px; background: rgba(139,92,246,0.12); bottom: -150px; left: -100px; }
+  .orb-pink   { width: 400px; height: 400px; background: rgba(217,70,239,0.07); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .orbs-on .orb { opacity: 1; }
+
+  /* Grid overlay */
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 80px 80px;
+    opacity: 0;
+    transition: opacity 1s;
+  }
+  .grid-on .grid-bg { opacity: 1; }
+
+  /* ── Scenes ── */
+  .scene {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .scene.active { opacity: 1; pointer-events: auto; }
+
+  /* ── Typography ── */
+  .line {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+    text-align: center;
+  }
+  .line.show { opacity: 1; transform: translateY(0); }
+
+  .huge   { font-size: 96px; font-weight: 900; letter-spacing: -2px; line-height: 1.05; }
+  .big    { font-size: 72px; font-weight: 900; letter-spacing: -1px; line-height: 1.1; }
+  .medium { font-size: 52px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; }
+  .small  { font-size: 36px; font-weight: 600; line-height: 1.4; }
+  .tiny   { font-size: 28px; font-weight: 500; color: #94a3b8; line-height: 1.5; }
+  .label  { font-size: 22px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: #22d3ee; }
+
+  .grad {
+    background: linear-gradient(135deg, #22d3ee 0%, #818cf8 40%, #e879f9 80%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cyan  { color: #22d3ee; }
+  .violet{ color: #a78bfa; }
+  .orange{ color: #fb923c; }
+  .white { color: #fff; }
+
+  /* ── Divider line ── */
+  .divider {
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, #22d3ee, #818cf8, #e879f9);
+    border-radius: 2px;
+    transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+    margin: 24px auto;
+  }
+  .divider.grow { width: 200px; }
+
+  /* ── Cards row ── */
+  .cards-row {
+    display: flex; gap: 32px; align-items: stretch;
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .cards-row.show { opacity: 1; transform: translateY(0); }
+
+  .card {
+    width: 340px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 28px;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px);
+    padding: 40px 36px;
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    text-align: left;
+  }
+  .card.show { opacity: 1; transform: translateY(0) scale(1); }
+  .card-icon { font-size: 40px; margin-bottom: 20px; display: block; }
+  .card-title { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 12px; }
+  .card-desc  { font-size: 18px; color: #94a3b8; line-height: 1.6; }
+  .card-badge {
+    display: inline-block; margin-top: 20px;
+    font-size: 14px; font-weight: 700; letter-spacing: 1px;
+    padding: 6px 16px; border-radius: 20px;
+  }
+
+  /* ── Roles list ── */
+  .roles-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    width: 900px;
+  }
+  .role-item {
+    display: flex; align-items: center; gap: 20px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px; padding: 24px 30px;
+    opacity: 0; transform: translateX(-20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .role-item.show { opacity: 1; transform: translateX(0); }
+  .role-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .role-name { font-size: 22px; font-weight: 700; color: #fff; }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: flex; gap: 60px; margin-top: 40px;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .stats-row.show { opacity: 1; transform: translateY(0); }
+  .stat-item { text-align: center; }
+  .stat-num  { font-size: 56px; font-weight: 900; }
+  .stat-lbl  { font-size: 18px; color: #64748b; margin-top: 4px; }
+
+  /* ── Logo ── */
+  .logo-mark {
+    display: inline-flex; align-items: center; gap: 16px;
+    opacity: 0; transform: scale(0.9);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .logo-mark.show { opacity: 1; transform: scale(1); }
+  .logo-box {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: linear-gradient(135deg, #22d3ee, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; box-shadow: 0 0 40px rgba(34,211,238,0.4);
+  }
+  .logo-text { font-size: 52px; font-weight: 900; letter-spacing: 2px; }
+
+  /* ── URL pill ── */
+  .url-pill {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3);
+    border-radius: 50px; padding: 16px 40px;
+    font-size: 32px; font-weight: 700; color: #22d3ee;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    box-shadow: 0 0 40px rgba(34,211,238,0.15);
+    margin-top: 24px;
+  }
+  .url-pill.show { opacity: 1; transform: translateY(0); }
+  .url-dot { width: 12px; height: 12px; border-radius: 50%; background: #22d3ee; animation: blink 1s ease infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Glow badge ── */
+  .badge-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.2);
+    border-radius: 50px; padding: 12px 28px;
+    font-size: 20px; color: #67e8f9;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    margin-bottom: 36px;
+  }
+  .badge-pill.show { opacity: 1; transform: translateY(0); }
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #22d3ee; animation: blink 1.5s ease infinite; }
+
+  /* ── Scene-specific backgrounds ── */
+  #scene-cta .bg-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at center, rgba(34,211,238,0.06) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  /* ── Progress bar ── */
+  #progress {
+    position: fixed; bottom: 0; left: 0; height: 4px;
+    background: linear-gradient(90deg, #22d3ee, #8b5cf6, #e879f9);
+    width: 0%; transition: width 0.3s linear;
+    z-index: 999;
+  }
+
+  /* ── Replay button ── */
+  #replay {
+    position: fixed; bottom: 30px; right: 40px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: #94a3b8; border-radius: 12px; padding: 12px 24px;
+    font-size: 16px; cursor: pointer; z-index: 999;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  #replay.show { opacity: 1; cursor: pointer; }
+  #replay:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  /* ── Timer label ── */
+  #timer {
+    position: fixed; top: 24px; right: 40px;
+    font-size: 16px; color: #334155;
+    font-family: monospace; z-index: 999;
+  }
+
+  /* ── Scene indicator ── */
+  .scene-dots {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 999;
+  }
+  .scene-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); transition: all 0.3s;
+  }
+  .scene-dot.on { background: #22d3ee; width: 20px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="orb orb-cyan"></div>
+<div class="orb orb-violet"></div>
+<div class="orb orb-pink"></div>
+<div class="grid-bg"></div>
+
+<!-- Progress -->
+<div id="progress"></div>
+<div id="timer">0:00</div>
+<button id="replay">↺ Replay</button>
+
+<!-- Scene dots -->
+<div class="scene-dots" id="dots"></div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 1 — Hook  (0–5s)
+═══════════════════════════════════════ -->
+<div class="scene" id="s1">
+  <p class="line label" id="s1-l0">The hard truth</p>
+  <div class="divider" id="s1-div"></div>
+  <h1 class="huge line" id="s1-l1">You've got the <span class="cyan">skills.</span></h1>
+  <h1 class="huge line" id="s1-l2">But you're building <span style="color:#ef4444">alone.</span></h1>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 2 — Pain  (5–10s)
+═══════════════════════════════════════ -->
+<div class="scene" id="s2">
+  <h2 class="big line" id="s2-l1" style="color:#94a3b8">Nothing ships.</h2>
+  <h2 class="big line" id="s2-l2" style="color:#64748b; margin-top:16px">No feedback. No accountability.</h2>
+  <h2 class="big line" id="s2-l3" style="color:#475569; margin-top:16px">No momentum.</h2>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 3 — Introduce PARTNERS  (10–16s)
+═══════════════════════════════════════ -->
+<div class="scene" id="s3">
+  <div class="logo-mark" id="s3-logo">
+    <div class="logo-box">⚡</div>
+    <span class="logo-text grad">PARTNERS</span>
+  </div>
+  <div class="divider" id="s3-div" style="margin-top:32px"></div>
+  <p class="medium line" id="s3-l1" style="margin-top:8px">A small, obsessed team of <span class="cyan">builders.</span></p>
+  <p class="small line" id="s3-l2" style="margin-top:16px; color:#94a3b8">Real products. Real code. Real results.</p>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 4 — What we build  (16–26s)
+═══════════════════════════════════════ -->
+<div class="scene" id="s4">
+  <p class="line label" id="s4-label" style="margin-bottom:40px">What we're building</p>
+  <div class="cards-row" id="s4-cards">
+    <div class="card" id="s4-c1">
+      <span class="card-icon">🌐</span>
+      <div class="card-title">Web &amp; SaaS</div>
+      <div class="card-desc">Full-stack products with real users and real revenue.</div>
+      <span class="card-badge" style="background:rgba(34,211,238,0.1);color:#22d3ee;border:1px solid rgba(34,211,238,0.3)">Active</span>
+    </div>
+    <div class="card" id="s4-c2" style="border-color:rgba(139,92,246,0.2)">
+      <span class="card-icon">🤖</span>
+      <div class="card-title">AI &amp; Automation</div>
+      <div class="card-desc">LLM tools and workflows that save businesses time.</div>
+      <span class="card-badge" style="background:rgba(139,92,246,0.1);color:#a78bfa;border:1px solid rgba(139,92,246,0.3)">Recruiting</span>
+    </div>
+    <div class="card" id="s4-c3" style="border-color:rgba(251,146,60,0.2)">
+      <span class="card-icon">📱</span>
+      <div class="card-title">Mobile Apps</div>
+      <div class="card-desc">Cross-platform apps shipped to the App Store &amp; Play Store.</div>
+      <span class="card-badge" style="background:rgba(251,146,60,0.1);color:#fb923c;border:1px solid rgba(251,146,60,0.3)">Planned</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 5 — Open Roles  (26–35s)
+═══════════════════════════════════════ -->
+<div class="scene" id="s5">
+  <p class="line label" id="s5-label" style="margin-bottom:40px">6 open spots</p>
+  <div class="roles-grid" id="s5-grid">
+    <div class="role-item" id="r1"><div class="role-dot" style="background:#22d3ee"></div><span class="role-name">Full Stack Developer</span></div>
+    <div class="role-item" id="r2"><div class="role-dot" style="background:#a78bfa"></div><span class="role-name">AI / Automation Builder</span></div>
+    <div class="role-item" id="r3"><div class="role-dot" style="background:#60a5fa"></div><span class="role-name">Frontend Developer</span></div>
+    <div class="role-item" id="r4"><div class="role-dot" style="background:#fb923c"></div><span class="role-name">Mobile Developer</span></div>
+    <div class="role-item" id="r5"><div class="role-dot" style="background:#f472b6"></div><span class="role-name">UI / UX Designer</span></div>
+    <div class="role-item" id="r6"><div class="role-dot" style="background:#34d399"></div><span class="role-name">QA Engineer</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCENE 6 — CTA  (35–45s)
+═══════════════════════════════════════ -->
+<div class="scene" id="s6" style="position:absolute">
+  <div class="bg-glow"></div>
+  <div class="badge-pill" id="s6-badge">
+    <span class="pulse-dot"></span>
+    100% Remote &nbsp;·&nbsp; Revenue Share &nbsp;·&nbsp; No gatekeeping
+  </div>
+  <h1 class="huge line grad" id="s6-l1">Stop building alone.</h1>
+  <h1 class="huge line" id="s6-l2" style="margin-top:8px">Join <span class="grad">PARTNERS.</span></h1>
+
+  <div class="stats-row" id="s6-stats">
+    <div class="stat-item">
+      <div class="stat-num cyan">6</div>
+      <div class="stat-lbl">Open Roles</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num violet">100%</div>
+      <div class="stat-lbl">Remote</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num orange">∞</div>
+      <div class="stat-lbl">Upside</div>
+    </div>
+  </div>
+
+  <div class="url-pill" id="s6-url">
+    <span class="url-dot"></span>
+    partners-vishal.netlify.app
+  </div>
+</div>
+
+<script>
+// ─── Timeline engine ───────────────────────────────
+const TOTAL = 45000; // 45 seconds
+const startTime = Date.now();
+let animFrame;
+
+// Scene dots
+const SCENE_COUNT = 6;
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < SCENE_COUNT; i++) {
+  const d = document.createElement('div');
+  d.className = 'scene-dot';
+  d.id = `dot${i}`;
+  dotsEl.appendChild(d);
+}
+
+function setDot(n) {
+  for (let i = 0; i < SCENE_COUNT; i++)
+    document.getElementById(`dot${i}`).classList.toggle('on', i === n);
+}
+
+// Timer
+const timerEl = document.getElementById('timer');
+function fmt(ms) {
+  const s = Math.floor(ms / 1000);
+  return `0:${String(s).padStart(2,'0')}`;
+}
+
+// Show scene
+let activeScene = null;
+function showScene(id) {
+  if (activeScene === id) return;
+  if (activeScene) document.getElementById(activeScene).classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  activeScene = id;
+  setDot(parseInt(id.replace('s','')) - 1);
+}
+
+// Show element
+function show(id, delay = 0) {
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('show');
+  }, delay);
+}
+// Grow divider
+function grow(id, delay = 0) {
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('grow');
+  }, delay);
+}
+
+// Background on
+document.body.classList.add('orbs-on', 'grid-on');
+
+// ─── Scene timeline ────────────────────────────────
+const timeline = [
+  // t=0  Scene 1: Hook
+  { t: 0,    fn: () => { showScene('s1'); } },
+  { t: 200,  fn: () => show('s1-l0') },
+  { t: 600,  fn: () => grow('s1-div') },
+  { t: 1000, fn: () => show('s1-l1') },
+  { t: 2400, fn: () => show('s1-l2') },
+
+  // t=5  Scene 2: Pain
+  { t: 5000, fn: () => { showScene('s2'); } },
+  { t: 5300, fn: () => show('s2-l1') },
+  { t: 6500, fn: () => show('s2-l2') },
+  { t: 7800, fn: () => show('s2-l3') },
+
+  // t=10  Scene 3: Introduce PARTNERS
+  { t: 10000,fn: () => { showScene('s3'); } },
+  { t: 10300,fn: () => show('s3-logo') },
+  { t: 11000,fn: () => grow('s3-div') },
+  { t: 11600,fn: () => show('s3-l1') },
+  { t: 12800,fn: () => show('s3-l2') },
+
+  // t=16  Scene 4: What we build
+  { t: 16000,fn: () => { showScene('s4'); } },
+  { t: 16200,fn: () => show('s4-label') },
+  { t: 16800,fn: () => { document.getElementById('s4-cards').classList.add('show'); } },
+  { t: 17200,fn: () => show('s4-c1') },
+  { t: 18400,fn: () => show('s4-c2') },
+  { t: 19600,fn: () => show('s4-c3') },
+
+  // t=26  Scene 5: Open roles
+  { t: 26000,fn: () => { showScene('s5'); } },
+  { t: 26200,fn: () => show('s5-label') },
+  { t: 26800,fn: () => show('r1') },
+  { t: 27400,fn: () => show('r2') },
+  { t: 28000,fn: () => show('r3') },
+  { t: 28600,fn: () => show('r4') },
+  { t: 29200,fn: () => show('r5') },
+  { t: 29800,fn: () => show('r6') },
+
+  // t=35  Scene 6: CTA
+  { t: 35000,fn: () => { showScene('s6'); } },
+  { t: 35300,fn: () => show('s6-badge') },
+  { t: 36000,fn: () => show('s6-l1') },
+  { t: 37200,fn: () => show('s6-l2') },
+  { t: 38500,fn: () => { document.getElementById('s6-stats').classList.add('show'); } },
+  { t: 40000,fn: () => show('s6-url') },
+  { t: 44000,fn: () => { document.getElementById('replay').classList.add('show'); } },
+];
+
+let fired = new Set();
+
+function tick() {
+  const elapsed = Date.now() - startTime;
+  timerEl.textContent = fmt(elapsed);
+
+  // Progress bar
+  const pct = Math.min((elapsed / TOTAL) * 100, 100);
+  document.getElementById('progress').style.width = pct + '%';
+
+  // Fire timeline events
+  for (const event of timeline) {
+    if (!fired.has(event.t) && elapsed >= event.t) {
+      fired.add(event.t);
+      event.fn();
+    }
+  }
+
+  if (elapsed < TOTAL + 2000) {
+    animFrame = requestAnimationFrame(tick);
+  }
+}
+
+tick();
+
+// Replay
+document.getElementById('replay').addEventListener('click', () => {
+  location.reload();
+});
+</script>
+</body>
+</html>
