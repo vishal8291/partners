@@ -822,7 +822,7 @@ function Footer() {
             <a href="https://www.linkedin.com/in/vishal-tiwari-158a5216b" target="_blank" rel="noreferrer" className="p-2.5 rounded-xl bg-white/5 border border-white/8 text-slate-400 hover:text-white hover:bg-white/10 transition">
               <LinkedinIcon className="w-4 h-4" />
             </a>
-            <a href="mailto:vishaltiwari101999@gmail.com" className="p-2.5 rounded-xl bg-white/5 border border-white/8 text-slate-400 hover:text-white hover:bg-white/10 transition">
+            <a href="mailto:vishal.buildss@gmail.com" className="p-2.5 rounded-xl bg-white/5 border border-white/8 text-slate-400 hover:text-white hover:bg-white/10 transition">
               <MailIconSVG />
             </a>
           </div>
@@ -856,7 +856,7 @@ function Footer() {
             </div>
             <div className="flex items-center gap-3">
               <MailIconSVG className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
-              <a href="mailto:vishaltiwari101999@gmail.com" className="hover:text-white transition">vishaltiwari101999@gmail.com</a>
+              <a href="mailto:vishal.buildss@gmail.com" className="hover:text-white transition">vishal.buildss@gmail.com</a>
             </div>
           </div>
         </div>
